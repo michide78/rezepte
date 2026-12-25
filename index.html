@@ -180,10 +180,13 @@
   </style>
 </head>
 <body>
-  <div class="deco-layer" aria-hidden="true">
-    <span class="dc1" id="d1">✦</span><span class="dc2" id="d2">✧</span><span class="dc3" id="d3">✦</span>
-    <span class="dc4" id="d4">✧</span><span class="dc5" id="d5">✦</span><span class="dc6" id="d6">✧</span>
+   <div class="deco-layer" aria-hidden="true">
+    <span class="dc1" id="d1">✦</span><span class="dc2" id="d2">✧</span>
+    <span class="dc3" id="d3">✦</span><span class="dc4" id="d4">✧</span>
+    <span class="dc5" id="d5">✧</span><span class="dc6" id="d6">✦</span>
+    <span class="dc7" id="d7">✦</span><span class="dc8" id="d8">✧</span>
   </div>
+
 
   <header>
     <div class="header-top">
@@ -246,17 +249,17 @@
     </div>
   </div>
   <script>
-    const CATS = new Array(
+        const CATS = new Array(
       { n: "⭐ Merkzettel", c: "#b45309", theme: "", icon: "📖", deco: ["✦", "✧"], special: true },
-      { n: "Hauptgerichte", c: "#9c3d22", theme: "theme-haupt", icon: "🍲", deco: ["🌿", "✦"] },
+      { n: "Hauptgerichte", c: "#9c3d22", theme: "theme-haupt", icon: "🍲", deco: ["🌿", "🌶️"] },
       { n: "Salate", c: "#236b3b", theme: "theme-salate", icon: "🥗", deco: ["🍃", "🌱"] },
-      { n: "Suppen", c: "#b85314", theme: "theme-suppen", icon: "🥣", deco: ["♨", "✦"] },
-      { n: "Vorspeisen & Snacks", c: "#856d19", theme: "theme-snacks", icon: "🫒", deco: ["✦", "✧"] },
-      { n: "Dips, Aufstriche & Sirup", c: "#7d2248", theme: "theme-dips", icon: "🫙", deco: ["🍓", "✦"] },
-      { n: "Kuchen & Gebäck", c: "#a64b5b", theme: "theme-gebaeck", icon: "🧁", deco: ["✿", "✧"] },
-      { n: "Desserts", c: "#543326", theme: "theme-desserts", icon: "🍨", deco: ["✦", "✧"] },
-      { n: "Leichte Küche", c: "#186878", theme: "theme-leicht", icon: "🥑", deco: ["💧", "🌿"] },
-      { n: "Getränke", c: "#14532d", theme: "theme-getraenke", icon: "🍸", deco: ["✨", "🥂"] }
+      { n: "Suppen", c: "#b85314", theme: "theme-suppen", icon: "🥣", deco: ["🥄", "🥕"] },
+      { n: "Vorspeisen & Snacks", c: "#856d19", theme: "theme-snacks", icon: "🫒", deco: ["🫒", "🥨"] },
+      { n: "Dips, Aufstriche & Sirup", c: "#7d2248", theme: "theme-dips", icon: "🫙", deco: ["🍓", "🍯"] },
+      { n: "Kuchen & Gebäck", c: "#a64b5b", theme: "theme-gebaeck", icon: "🧁", deco: ["🧁", "✿"] },
+      { n: "Desserts", c: "#543326", theme: "theme-desserts", icon: "🍨", deco: ["🍨", "🍫"] },
+      { n: "Leichte Küche", c: "#186878", theme: "theme-leicht", icon: "🥑", deco: ["🥑", "💧"] },
+      { n: "Getränke", c: "#14532d", theme: "theme-getraenke", icon: "🍸", deco: ["🍸", "🥂"] }
     );
 
     const UNITS = new Array("", "g", "kg", "ml", "l", "TL", "EL", "Prise", "Msp.", "Pck.", "Beutel", "Stück", "Tasse", "Dose", "Glas");
@@ -275,19 +278,20 @@
         if (found.theme) document.body.classList.add(found.theme);
         emblem.textContent = found.icon;
         title.textContent = found.special ? "Meine Rezeptsammlung" : found.n;
-        for (let i = 1; i <= 6; i++) {
+        for (let i = 1; i <= 8; i++) {
           const elDeco = document.getElementById("d" + i);
           if (elDeco) elDeco.textContent = found.deco[i % 2];
         }
       } else {
         emblem.textContent = "📖";
         title.textContent = "Meine Rezeptsammlung";
-        for (let i = 1; i <= 6; i++) {
+        for (let i = 1; i <= 8; i++) {
           const elDeco = document.getElementById("d" + i);
           if (elDeco) elDeco.textContent = i % 2 ? "✦" : "✧";
         }
       }
     }
+
 
     function init() {
       const params = new URLSearchParams(window.location.search);
