@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Meine Rezepte" />
+  <title>Meine Rezeptsammlung</title>
+  <script src="https://cdn.jsdelivr.net/nmp/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <style>
+    :root {
+      --bg-page: #f5f2eb; --header-bg: #fffcf5; --header-grad-1: #5c4938; --header-grad-2: #3f3124;
+      --card-bg: #ffffff; --card-border: #e0d6c3; --accent: #b47b38; --accent-light: #e5c38b;
+      --accent-soft: #f5ebd9; --primary: #7c4a21; --text-dark: #261e18; --text-muted: #6b5d50; --box-bg: #f9f6f0;
+    }
+    body.theme-haupt {
+      --bg-page: #f7efe9; --header-grad-1: #9c3d22; --header-grad-2: #752914; --card-border: #e5c8b8;
+      --accent: #c86432; --accent-light: #f0b28f; --accent-soft: #fae6db; --primary: #9c3d22; --box-bg: #fbf4ef;
+    }
+    body.theme-salate {
+      --bg-page: #edf5ee; --header-grad-1: #236b3b; --header-grad-2: #174d29; --card-border: #bddbc3;
+      --accent: #3d9956; --accent-light: #9ce0ad; --accent-soft: #dcf2e1; --primary: #236b3b; --box-bg: #f2faf3;
+    }
+    body.theme-suppen {
+      --bg-page: #faf1e6; --header-grad-1: #b85314; --header-grad-2: #8a3a0a; --card-border: #ebd0b0;
+      --accent: #d97724; --accent-light: #f7bd83; --accent-soft: #fcead7; --primary: #b85314; --box-bg: #fcf6ee;
+    }
+    body.theme-snacks {
+      --bg-page: #f7f4e6; --header-grad-1: #856d19; --header-grad-2: #5e4c0e; --card-border: #e0d8b0;
+      --accent: #b59424; --accent-light: #ebd47c; --accent-soft: #f7f0d2; --primary: #786114; --box-bg: #faf8ee;
+    }
+    body.theme-dips {
+      --bg-page: #f7edf2; --header-grad-1: #7d2248; --header-grad-2: #591431; --card-border: #e3bfd0;
+      --accent: #ab3b6b; --accent-light: #eb9fc0; --accent-soft: #f7e1eb; --primary: #7d2248; --box-bg: #fbf2f6;
+    }
+    body.theme-gebaeck {
+      --bg-page: #faf0f0; --header-grad-1: #a64b5b; --header-grad-2: #7d3240; --card-border: #ebd0d5;
+      --accent: #c96b7b; --accent-light: #f5b8c3; --accent-soft: #fce6ea; --primary: #9e4252; --box-bg: #fcf5f6;
+    }
+    body.theme-desserts {
+      --bg-page: #f4efec; --header-grad-1: #543326; --header-grad-2: #382017; --card-border: #d9c7be;
+      --accent: #8c5843; --accent-light: #d6a996; --accent-soft: #f2e4de; --primary: #543326; --box-bg: #f8f3f0;
+    }
+    body.theme-leicht {
+      --bg-page: #eaf4f6; --header-grad-1: #186878; --header-grad-2: #0f4a57; --card-border: #b8dce3;
+      --accent: #2c96ab; --accent-light: #8fd9e8; --accent-soft: #daf1f5; --primary: #186878; --box-bg: #f0f9fa;
+    }
+    body.theme-getraenke {
+      --bg-page: #12211d; --header-bg: #1a2e29; --header-grad-1: #0c1f1a; --header-grad-2: #06120f;
+      --card-bg: #182b26; --card-border: #2f5248; --accent: #d4af37; --accent-light: #f2d675;
+      --accent-soft: #26423b; --primary: #d4af37; --text-dark: #f4f1ea; --text-muted: #a8bfb8; --box-bg: #13241f;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-page); color: var(--text-dark); padding-bottom: 95px; min-height: 100vh;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .deco-layer { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+    .deco-layer span {
+      position: absolute; font-size: 1.8rem; opacity: 0.22; color: var(--accent);
+      user-select: none; transition: all 0.25s ease;
+    }
+    .dc1 { top: 195px; left: 2.2%; } .dc2 { top: 360px; left: 4.5%; font-size: 1.4rem; } .dc3 { top: 530px; left: 2.0%; }
+    .dc4 { top: 220px; right: 4.5%; font-size: 1.4rem; } .dc5 { top: 390px; right: 2.0%; } .dc6 { top: 560px; right: 4.2%; }
+    header {
+      background: linear-gradient(180deg, var(--header-grad-1) 0%, var(--header-grad-2) 100%);
+      padding: 15px 16px 13px 16px; border-bottom: 3px solid var(--accent);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); position: sticky; top: 0; z-index: 50;
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 11px; }
+    .title-wrap { display: flex; align-items: center; gap: 11px; }
+    .app-emblem {
+      width: 40px; height: 40px; border-radius: 11px; background: rgba(255,255,255,0.14);
+      border: 1.5px solid var(--accent-light); display: flex; align-items: center; justify-content: center;
+      font-size: 1.35rem; flex-shrink: 0;
+    }
+    h1 { margin: 0; font-size: 1.38rem; color: #fffaf0; font-family: Georgia, serif; }
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.14); border: 1px solid var(--accent-light);
+      color: #fffaf0; border-radius: 10px; padding: 7px 11px; font-size: 1.1rem; cursor: pointer;
+    }
+    .search-row { display: flex; gap: 8px; margin-bottom: 11px; }
+    .search-input {
+      flex: 1; padding: 10px 14px; border-radius: 10px; border: 1.5px solid var(--accent);
+      background: #ffffff; color: #261e18; font-size: 1rem;
+    }
+    .btn-primary {
+      background: linear-gradient(180deg, var(--accent-light) 0%, var(--accent) 100%);
+      color: #1f160d; border: 1px solid rgba(255,255,255,0.5); border-radius: 10px;
+      padding: 0 15px; font-weight: 700; font-size: 0.93rem; cursor: pointer; white-space: nowrap;
+    }
+    .filter-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 20px; padding: 5px 11px; font-size: 0.81rem;
+      font-weight: 600; color: #fff; cursor: pointer; opacity: 0.76; transition: all 0.15s;
+    }
+    .chip.active { opacity: 1; border-color: #ffffff; box-shadow: 0 2px 8px rgba(0,0,0,0.35); transform: scale(1.04); }
+    .container {
+      max-width: 920px; margin: 14px auto; padding: 14px;
+      border: 1.5px solid var(--card-border); border-radius: 18px; position: relative; z-index: 2;
+    }
+    .card {
+      background: var(--card-bg); border-radius: 14px; border: 1px solid var(--card-border);
+      border-left: 4px solid var(--accent); margin-bottom: 11px; overflow: hidden; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06);
+    }
+    .card.selected-calc { border: 2px solid var(--primary); }
+    .card-header { padding: 10px 14px; display: flex; align-items: center; gap: 12px; cursor: pointer; }
+    .calc-check { width: 22px; height: 22px; accent-color: var(--primary); cursor: pointer; flex-shrink: 0; }
+    .card-thumb {
+      width: 54px; height: 54px; border-radius: 10px; object-fit: cover; background: var(--accent-soft);
+      flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 1.45rem;
+      border: 1px solid var(--card-border);
+    }
+    .card-info { flex: 1; min-width: 0; }
+    .card-title { font-weight: 700; font-size: 1.06rem; margin-bottom: 4px; color: var(--text-dark); font-family: Georgia, serif; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .mini-badge { font-size: 0.72rem; font-weight: 700; color: #fff; padding: 2px 9px; border-radius: 10px; }
+    .port-badge { font-size: 0.77rem; color: var(--text-muted); background: var(--accent-soft); padding: 2px 8px; border-radius: 10px; }
+    .tag-badge { font-size: 0.75rem; color: var(--primary); border: 1px solid var(--card-border); padding: 1px 7px; border-radius: 10px; }
+    .book-view { padding: 16px 18px; border-top: 1px solid var(--card-border); background: var(--card-bg); }
+    .book-layout { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 640px) { .book-layout { grid-template-columns: 235px 1fr; } }
+    .book-photo { width: 100%; max-height: 240px; object-fit: cover; border-radius: 12px; margin-bottom: 14px; border: 1px solid var(--card-border); }
+    .book-ing-box { background: var(--box-bg); border-radius: 10px; padding: 12px 14px; border: 1px solid var(--card-border); align-self: start; }
+    .book-section-title { font-family: Georgia, serif; font-size: 0.95rem; font-weight: 700; color: var(--primary); margin: 0 0 8px 0; border-bottom: 1px solid var(--card-border); padding-bottom: 4px; }
+    .book-ing-list { list-style: none; padding: 0; margin: 0; font-size: 0.92rem; }
+    .book-ing-list li { padding: 4px 0; border-bottom: 1px dashed var(--card-border); display: flex; gap: 6px; }
+    .book-ing-list li:last-child { border-bottom: none; }
+    .book-prep { font-size: 0.98rem; line-height: 1.6; white-space: pre-wrap; color: var(--text-dark); }
+    .book-footer { display: flex; justify-content: flex-end; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--card-border); }
+    .btn-edit { background: var(--accent-soft); color: var(--text-dark); border: 1px solid var(--accent); border-radius: 8px; padding: 7px 14px; font-weight: 600; font-size: 0.88rem; cursor: pointer; }
+    .edit-view { padding: 16px; border-top: 1px solid var(--card-border); background: var(--box-bg); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .form-full { grid-column: 1 / -1; }
+    label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
+    input, select, textarea { width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid #cbbba0; background: #fff; font-size: 0.95rem; color: #261e18; font-family: inherit; }
+    textarea { min-height: 140px; resize: vertical; line-height: 1.5; }
+    .ing-row { display: grid; grid-template-columns: 75px 85px 1fr 36px; gap: 6px; margin-bottom: 6px; align-items: center; }
+    .btn-small { background: #57463a; color: #fff; border: none; border-radius: 8px; padding: 7px 12px; font-size: 0.85rem; cursor: pointer; }
+    .btn-del-row { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; border-radius: 8px; height: 36px; font-weight: bold; cursor: pointer; }
+    .photo-upload-box { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .action-bar { display: flex; justify-content: space-between; gap: 10px; margin-top: 14px; }
+    .btn-save { flex: 1; background: #15803d; color: #fff; border: none; border-radius: 10px; padding: 11px; font-weight: 700; font-size: 0.95rem; cursor: pointer; }
+    .btn-cancel { background: #e5e7eb; color: #374151; border: none; border-radius: 10px; padding: 11px 14px; font-weight: 600; cursor: pointer; }
+    .btn-delete { background: #fee2e2; color: #991b1b; border: 1px solid #f87171; border-radius: 10px; padding: 11px 14px; font-weight: 600; cursor: pointer; }
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: linear-gradient(180deg, var(--header-grad-1) 0%, var(--header-grad-2) 100%);
+      border-top: 3px solid var(--accent); padding: 11px 16px;
+      display: flex; justify-content: space-between; align-items: center; z-index: 60;
+      box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.2);
+    }
+    .modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+    .modal.active { display: flex; }
+    .modal-box { background: var(--header-bg); color: var(--text-dark); width: 100%; max-width: 600px; max-height: 88vh; overflow-y: auto; border-radius: 16px; border: 2px solid var(--accent); padding: 18px; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--card-border); padding-bottom: 10px; margin-bottom: 14px; }
+    .calc-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--card-border); gap: 10px; }
+    .factor-controls { display: flex; align-items: center; gap: 6px; }
+    .factor-btn { background: var(--primary); color: #fff; border: none; border-radius: 6px; padding: 4px 10px; font-weight: bold; cursor: pointer; }
+    .shopping-list { background: #fff; color: #261e18; border-radius: 10px; padding: 12px; border: 1px solid #d6c7ae; margin-top: 12px; }
+    .shop-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px dashed #e5e7eb; }
+    .shop-row input:checked + span { text-decoration: line-through; opacity: 0.5; }
+  </style>
+</head>
+<body>
+  <div class="deco-layer" aria-hidden="true">
+    <span class="dc1" id="d1">✦</span><span class="dc2" id="d2">✧</span><span class="dc3" id="d3">✦</span>
+    <span class="dc4" id="d4">✧</span><span class="dc5" id="d5">✦</span><span class="dc6" id="d6">✧</span>
+  </div>
+
+  <header>
+    <div class="header-top">
+      <div class="title-wrap">
+        <div class="app-emblem" id="appEmblem">📖</div>
+        <h1 id="appTitle">Meine Rezeptsammlung</h1>
+      </div>
+      <button class="icon-btn" onclick="openModal('settingsModal')">⚙️</button>
+    </div>
+
+    <div class="search-row">
+      <input type="text" id="searchInput" class="search-input" placeholder="Rezept, Zutat oder Tag suchen..." oninput="renderRecipes()" />
+      <button class="btn-primary" onclick="createNewRecipe()">+ Neu</button>
+      <button class="btn-primary" style="background:#57463a; color:#fff;" onclick="document.getElementById('pagesInput').click()">📥 Pages</button>
+      <input type="file" id="pagesInput" multiple style="display:none;" onchange="importPagesFiles(this.files)" />
+    </div>
+    <div class="filter-wrap" id="filterChips"></div>
+  </header>
+
+  <div class="container">
+    <div id="statusMsg" style="text-align:center; padding:25px 10px; color:var(--primary); font-weight:600;"></div>
+    <div id="recipeList"></div>
+  </div>
+
+  <div class="bottom-bar">
+    <div>
+      <strong style="color:#fffaf0;" id="selectedCount">0 Rezepte</strong>
+      <div style="font-size:0.78rem; color:rgba(255,250,240,0.82);">für Zutaten-Rechner gewählt</div>
+    </div>
+    <button class="btn-primary" style="padding:10px 16px;" onclick="openCalculator()">🧮 Zutaten-Rechner</button>
+  </div>
+
+  <div class="modal" id="settingsModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 style="margin:0;">⚙️ Supabase Verbindung</h3>
+        <button class="btn-del-row" style="padding:0 10px;" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label>Supabase Project URL</label>
+        <input type="text" id="sbUrlInput" placeholder="https://supabase.co" />
+      </div>
+      <div style="margin-bottom:14px;">
+        <label>Supabase Anon Public Key</label>
+        <input type="text" id="sbKeyInput" placeholder="eyJhbGciOi..." />
+      </div>
+      <button class="btn-save" style="width:100%;" onclick="saveSettings()">Speichern & Verbinden</button>
+    </div>
+  </div>
+
+  <div class="modal" id="calcModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 style="margin:0;">🧮 Zutaten-Rechner & Einkaufsliste</h3>
+        <button class="btn-del-row" style="padding:0 10px;" onclick="closeModal('calcModal')">✕</button>
+      </div>
+      <div id="calcSelectedList"></div>
+      <h4 style="margin:14px 0 6px 0; color:var(--primary);">🛒 Zusammengefasste Einkaufsliste</h4>
+      <div class="shopping-list" id="shoppingListOutput"></div>
+    </div>
+  </div>
+  <script>
+    const CATS = new Array(
+      { n: "⭐ Merkzettel", c: "#b45309", theme: "", icon: "📖", deco: ["✦", "✧"], special: true },
+      { n: "Hauptgerichte", c: "#9c3d22", theme: "theme-haupt", icon: "🍲", deco: ["🌿", "✦"] },
+      { n: "Salate", c: "#236b3b", theme: "theme-salate", icon: "🥗", deco: ["🍃", "🌱"] },
+      { n: "Suppen", c: "#b85314", theme: "theme-suppen", icon: "🥣", deco: ["♨", "✦"] },
+      { n: "Vorspeisen & Snacks", c: "#856d19", theme: "theme-snacks", icon: "🫒", deco: ["✦", "✧"] },
+      { n: "Dips, Aufstriche & Sirup", c: "#7d2248", theme: "theme-dips", icon: "🫙", deco: ["🍓", "✦"] },
+      { n: "Kuchen & Gebäck", c: "#a64b5b", theme: "theme-gebaeck", icon: "🧁", deco: ["✿", "✧"] },
+      { n: "Desserts", c: "#543326", theme: "theme-desserts", icon: "🍨", deco: ["✦", "✧"] },
+      { n: "Leichte Küche", c: "#186878", theme: "theme-leicht", icon: "🥑", deco: ["💧", "🌿"] },
+      { n: "Getränke", c: "#14532d", theme: "theme-getraenke", icon: "🍸", deco: ["✨", "🥂"] }
+    );
+
+    const UNITS = new Array("", "g", "kg", "ml", "l", "TL", "EL", "Prise", "Msp.", "Pck.", "Beutel", "Stück", "Tasse", "Dose", "Glas");
+
+    let db = null, recipes = new Array(), activeCat = "Alle", openId = null, editId = null, factors = {};
+
+    function openModal(id) { document.getElementById(id).classList.add("active"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("active"); }
+
+    function applyThemeForCategory(catName) {
+      document.body.className = "";
+      const found = CATS.find(function(c) { return c.n.toLowerCase() === catName.toLowerCase(); });
+      const emblem = document.getElementById("appEmblem");
+      const title = document.getElementById("appTitle");
+      if (found) {
+        if (found.theme) document.body.classList.add(found.theme);
+        emblem.textContent = found.icon;
+        title.textContent = found.special ? "Meine Rezeptsammlung" : found.n;
+        for (let i = 1; i <= 6; i++) {
+          const elDeco = document.getElementById("d" + i);
+          if (elDeco) elDeco.textContent = found.deco[i % 2];
+        }
+      } else {
+        emblem.textContent = "📖";
+        title.textContent = "Meine Rezeptsammlung";
+        for (let i = 1; i <= 6; i++) {
+          const elDeco = document.getElementById("d" + i);
+          if (elDeco) elDeco.textContent = i % 2 ? "✦" : "✧";
+        }
+      }
+    }
+
+    function init() {
+      const params = new URLSearchParams(window.location.search);
+      const urlCat = params.get("kategorie");
+      if (urlCat) {
+        const match = CATS.find(function(c) { return c.n.toLowerCase() === urlCat.trim().toLowerCase(); });
+        if (match) activeCat = match.n;
+      }
+      applyThemeForCategory(activeCat);
+      renderChips();
+      const u = localStorage.getItem("sb_url") || "";
+      const k = localStorage.getItem("sb_key") || "";
+      document.getElementById("sbUrlInput").value = u;
+      document.getElementById("sbKeyInput").value = k;
+      if (u && k && window.supabase) {
+        db = window.supabase.createClient(u, k);
+        loadRecipes();
+      } else {
+        document.getElementById("statusMsg").innerHTML = "Willkommen! Tippe oben rechts auf <b>⚙️</b> und trage deine Supabase-Daten ein.";
+      }
+    }
+
+    function saveSettings() {
+      const u = document.getElementById("sbUrlInput").value.trim();
+      const k = document.getElementById("sbKeyInput").value.trim();
+      localStorage.setItem("sb_url", u);
+      localStorage.setItem("sb_key", k);
+      closeModal("settingsModal");
+      if (u && k) { db = window.supabase.createClient(u, k); loadRecipes(); }
+    }
+
+    function renderChips() {
+      const w = document.getElementById("filterChips");
+      w.innerHTML = "";
+      new Array({ n: "Alle", c: "#4b5563" }).concat(CATS).forEach(function(cat) {
+        const b = document.createElement("button");
+        b.className = activeCat === cat.n ? "chip active" : "chip";
+        b.style.background = cat.c;
+        b.textContent = cat.n;
+        b.onclick = function() {
+          activeCat = cat.n;
+          applyThemeForCategory(activeCat);
+          renderChips();
+          renderRecipes();
+        };
+        w.appendChild(b);
+      });
+    }
+
+    async function loadRecipes() {
+      document.getElementById("statusMsg").textContent = "Lade Rezepte...";
+      const res = await db.from("rezepte_allgemein").select("*").order("titel", { ascending: true });
+      if (res.error) { document.getElementById("statusMsg").textContent = "Fehler: " + res.error.message; return; }
+      recipes = res.data || new Array();
+      document.getElementById("statusMsg").textContent = recipes.length ? "" : "Noch keine Rezepte gespeichert. Tippe oben auf + Neu!";
+      renderRecipes();
+    }
+
+    async function createNewRecipe() {
+      if (!db) { openModal("settingsModal"); return; }
+      const item = {
+        titel: "Neues Rezept", portionen: "2 Portionen",
+        kategorie: (activeCat === "Alle" || activeCat === "⭐ Merkzettel") ? "Hauptgerichte" : activeCat,
+        tags: "", bild_url: "", zubereitung: "",
+        zutaten: new Array({ menge: "", einheit: "g", name: "" })
+      };
+      const res = await db.from("rezepte_allgemein").insert(new Array(item)).select();
+      if (res.error) { alert("Fehler: " + res.error.message); return; }
+      if (res.data && res.data.length) {
+        recipes.unshift(res.data[0]);
+        openId = res.data[0].id;
+        editId = res.data[0].id;
+        document.getElementById("statusMsg").textContent = "";
+        renderRecipes();
+      }
+    }
+
+    function el(tag, cls, txt) {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (txt !== undefined) e.textContent = txt;
+      return e;
+    }
+
+    function field(lbl, inputEl, full) {
+      const d = el("div", full ? "form-full" : "");
+      d.appendChild(el("label", "", lbl));
+      d.appendChild(inputEl);
+      return d;
+    }
+
+    function handlePhotoSelect(file, rec) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+          const maxW = 700;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const canvas = document.createElement("canvas");
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          rec._tempPhoto = canvas.toDataURL("image/jpeg", 0.78);
+          const prev = document.getElementById("prev-" + rec.id);
+          if (prev) { prev.src = rec._tempPhoto; prev.style.display = "block"; }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+    function renderRecipes() {
+      const list = document.getElementById("recipeList");
+      list.innerHTML = "";
+      const q = document.getElementById("searchInput").value.toLowerCase().trim();
+
+      recipes.filter(function(r) {
+        const mc = activeCat === "Alle" || (activeCat === "⭐ Merkzettel" ? !!r.merkzettel : r.kategorie === activeCat);
+        const it = (r.zutaten || new Array()).map(function(z) { return z.name || ""; }).join(" ").toLowerCase();
+        const tg = (r.tags || "").toLowerCase();
+        return mc && (!q || (r.titel || "").toLowerCase().includes(q) || it.includes(q) || tg.includes(q));
+      }).sort(function(a, b) {
+        return (a.titel || "").localeCompare(b.titel || "", "de", { sensitivity: "base" });
+      }).forEach(function(r) {
+        const isOpen = openId === r.id;
+        const isEdit = editId === r.id;
+        const isChk = !!factors[r.id];
+        const catObj = CATS.find(function(c) { return c.n === r.kategorie; });
+        const card = el("div", "card" + (isChk ? " selected-calc" : ""));
+
+        const hd = el("div", "card-header");
+        hd.onclick = function() {
+          if (isOpen) { openId = null; editId = null; } else { openId = r.id; editId = null; }
+          renderRecipes();
+        };
+
+        const cb = el("input", "calc-check"); cb.type = "checkbox"; cb.checked = isChk;
+        cb.onclick = function(e) {
+          e.stopPropagation();
+          if (factors[r.id]) delete factors[r.id]; else factors[r.id] = 1;
+          const cnt = Object.keys(factors).length;
+          document.getElementById("selectedCount").textContent = cnt + (cnt === 1 ? " Rezept" : " Rezepte");
+          renderRecipes();
+        };
+        hd.appendChild(cb);
+
+        if (r.bild_url) {
+          const img = el("img", "card-thumb"); img.src = r.bild_url;
+          hd.appendChild(img);
+        } else {
+          hd.appendChild(el("div", "card-thumb", catObj ? catObj.icon : "🍽️"));
+        }
+
+        const info = el("div", "card-info");
+        info.appendChild(el("div", "card-title", r.titel || "Ohne Titel"));
+        const br = el("div", "badge-row");
+        const mb = el("span", "mini-badge", r.kategorie || "Hauptgerichte");
+        mb.style.background = catObj ? catObj.c : "#4b5563";
+        br.appendChild(mb);
+        if (r.portionen) br.appendChild(el("span", "port-badge", r.portionen));
+        if (r.tags) br.appendChild(el("span", "tag-badge", "#" + r.tags));
+        info.appendChild(br);
+        hd.appendChild(info);
+
+        const starBtn = el("button", "", r.merkzettel ? "★" : "☆");
+        starBtn.title = "Auf Merkzettel setzen";
+        starBtn.style.cssText = "background:none; border:none; font-size:1.55rem; cursor:pointer; padding:4px 8px; line-height:1; color:" + (r.merkzettel ? "#d97706" : "#94a3b8") + ";";
+        starBtn.onclick = async function(e) {
+          e.stopPropagation();
+          r.merkzettel = !r.merkzettel;
+          renderRecipes();
+          if (db) await db.from("rezepte_allgemein").update({ merkzettel: r.merkzettel }).eq("id", r.id);
+        };
+        hd.appendChild(starBtn);
+
+        hd.appendChild(el("div", "", isOpen ? "▲" : "▼"));
+        card.appendChild(hd);
+
+        if (isOpen && !isEdit) {
+          const bv = el("div", "book-view");
+          if (r.bild_url) {
+            const bigImg = el("img", "book-photo"); bigImg.src = r.bild_url;
+            bv.appendChild(bigImg);
+          }
+          const layout = el("div", "book-layout");
+          const ingBox = el("div", "book-ing-box");
+          ingBox.appendChild(el("h4", "book-section-title", "Zutaten"));
+          const ul = el("ul", "book-ing-list");
+          const zList = (r.zutaten || new Array()).filter(function(z) { return (z.name || "").trim(); });
+          if (zList.length === 0) {
+            ul.appendChild(el("li", "", "Noch keine Zutaten eingetragen."));
+          } else {
+            zList.forEach(function(z) {
+              const li = el("li");
+              const amt = ((z.menge || "") + " " + (z.einheit || "")).trim();
+              if (amt) li.appendChild(el("strong", "", amt));
+              li.appendChild(document.createTextNode(" " + z.name));
+              ul.appendChild(li);
+            });
+          }
+          ingBox.appendChild(ul);
+          layout.appendChild(ingBox);
+
+          const prepBox = el("div");
+          prepBox.appendChild(el("h4", "book-section-title", "Zubereitung"));
+          prepBox.appendChild(el("div", "book-prep", r.zubereitung || "Noch keine Zubereitung eingetragen."));
+          layout.appendChild(prepBox);
+          bv.appendChild(layout);
+
+          const foot = el("div", "book-footer");
+          const editBtn = el("button", "btn-edit", "✏️ Rezept bearbeiten");
+          editBtn.onclick = function() { editId = r.id; renderRecipes(); };
+          foot.appendChild(editBtn);
+          bv.appendChild(foot);
+          card.appendChild(bv);
+        }
+
+        if (isOpen && isEdit) {
+          const ev = el("div", "edit-view");
+          const grid = el("div", "form-grid");
+
+          const inT = el("input"); inT.id = "t-" + r.id; inT.value = r.titel || "";
+          inT.oninput = function() { r.titel = this.value; };
+          grid.appendChild(field("Rezept-Titel", inT, true));
+
+          const selK = el("select"); selK.id = "k-" + r.id;
+          CATS.filter(function(c) { return !c.special; }).forEach(function(c) {
+            const o = el("option", "", c.n); o.value = c.n; if (r.kategorie === c.n) o.selected = true; selK.appendChild(o);
+          });
+          selK.onchange = function() { r.kategorie = this.value; };
+          grid.appendChild(field("Kategorie", selK));
+
+          const inP = el("input"); inP.id = "p-" + r.id; inP.value = r.portionen || "";
+          inP.oninput = function() { r.portionen = this.value; };
+          grid.appendChild(field("Portionen / Menge", inP));
+
+          const inTg = el("input"); inTg.id = "tg-" + r.id; inTg.value = r.tags || "";
+          inTg.placeholder = "z. B. Nudeln, Torte, Henssler...";
+          inTg.oninput = function() { r.tags = this.value; };
+          grid.appendChild(field("Stichwort / Unterkategorie (optional)", inTg, true));
+
+          const photoDiv = el("div", "form-full");
+          photoDiv.appendChild(el("label", "", "Rezept-Foto (Datei wählen ODER Bild hier einfügen)"));
+          const pBox = el("div", "photo-upload-box");
+          const fileIn = el("input"); fileIn.type = "file"; fileIn.accept = "image/*";
+          fileIn.onchange = function(e) { handlePhotoSelect(e.target.files[0], r); };
+          pBox.appendChild(fileIn);
+
+          const pasteIn = el("input"); pasteIn.type = "text";
+          pasteIn.placeholder = "📋 Hier tippen & kopiertes Bild einsetzen...";
+          pasteIn.onpaste = function(e) {
+            const items = (e.clipboardData || window.clipboardData).items;
+            for (let i = 0; i < items.length; i++) {
+              if (items[i].type.indexOf("image") !== -1) {
+                e.preventDefault();
+                handlePhotoSelect(items[i].getAsFile(), r);
+                pasteIn.value = "Bild eingefügt ✓";
+                return;
+              }
+            }
+          };
+          pBox.appendChild(pasteIn);
+
+          const prevImg = el("img"); prevImg.id = "prev-" + r.id;
+          prevImg.style.width = "70px"; prevImg.style.height = "70px"; prevImg.style.objectFit = "cover"; prevImg.style.borderRadius = "8px";
+          if (r.bild_url) { prevImg.src = r.bild_url; } else { prevImg.style.display = "none"; }
+          pBox.appendChild(prevImg);
+
+          if (r.bild_url) {
+            const remImg = el("button", "btn-small", "Foto entfernen");
+            remImg.onclick = function() { r._tempPhoto = ""; prevImg.style.display = "none"; };
+            pBox.appendChild(remImg);
+          }
+          photoDiv.appendChild(pBox);
+          grid.appendChild(photoDiv);
+
+          ev.appendChild(grid);
+          ev.appendChild(el("label", "", "Zutaten"));
+
+          const zList = Array.isArray(r.zutaten) ? r.zutaten : new Array();
+          zList.forEach(function(z, idx) {
+            const row = el("div", "ing-row");
+            const mIn = el("input"); mIn.placeholder = "Menge"; mIn.value = z.menge || "";
+            mIn.onchange = function() { r.zutaten[idx].menge = this.value; };
+            const uSel = el("select");
+            UNITS.forEach(function(u) { const o = el("option", "", u); o.value = u; if (z.einheit === u) o.selected = true; uSel.appendChild(o); });
+            uSel.onchange = function() { r.zutaten[idx].einheit = this.value; };
+            const nIn = el("input"); nIn.placeholder = "Zutat"; nIn.value = z.name || "";
+            nIn.onchange = function() { r.zutaten[idx].name = this.value; };
+            const delB = el("button", "btn-del-row", "✕");
+            delB.onclick = function() { r.zutaten.splice(idx, 1); renderRecipes(); };
+            row.appendChild(mIn); row.appendChild(uSel); row.appendChild(nIn); row.appendChild(delB);
+            ev.appendChild(row);
+          });
+
+          const addB = el("button", "btn-small", "+ Zutat hinzufügen");
+          addB.style.margin = "4px 0 12px 0";
+          addB.onclick = function() { if (!Array.isArray(r.zutaten)) r.zutaten = new Array(); r.zutaten.push({ menge: "", einheit: "g", name: "" }); renderRecipes(); };
+          ev.appendChild(addB);
+
+          const zTxt = el("textarea"); zTxt.id = "z-" + r.id; zTxt.value = r.zubereitung || ""; zTxt.placeholder = "Zubereitung & Notizen...";
+          zTxt.oninput = function() { r.zubereitung = this.value; };
+          ev.appendChild(field("Zubereitung & Notizen", zTxt, true));
+
+          const bar = el("div", "action-bar");
+          const sBtn = el("button", "btn-save", "💾 Speichern");
+          sBtn.onclick = async function() {
+            const finalImg = r._tempPhoto !== undefined ? r._tempPhoto : (r.bild_url || "");
+            const upd = {
+              titel: document.getElementById("t-" + r.id).value.trim(),
+              kategorie: document.getElementById("k-" + r.id).value,
+              portionen: document.getElementById("p-" + r.id).value.trim(),
+              tags: document.getElementById("tg-" + r.id).value.trim(),
+              bild_url: finalImg,
+              zubereitung: document.getElementById("z-" + r.id).value,
+              zutaten: r.zutaten
+            };
+            const res = await db.from("rezepte_allgemein").update(upd).eq("id", r.id);
+            if (res.error) { alert("Fehler: " + res.error.message); return; }
+            delete r._tempPhoto;
+            Object.assign(r, upd); editId = null; renderRecipes();
+          };
+          const cBtn = el("button", "btn-cancel", "Abbrechen");
+          cBtn.onclick = function() { delete r._tempPhoto; editId = null; renderRecipes(); };
+          const dBtn = el("button", "btn-delete", "🗑️ Löschen");
+          dBtn.onclick = async function() {
+            if (!confirm("Rezept wirklich löschen?")) return;
+            const res = await db.from("rezepte_allgemein").delete().eq("id", r.id);
+            if (res.error) { alert("Fehler: " + res.error.message); return; }
+            recipes = recipes.filter(function(x) { return x.id !== r.id; });
+            delete factors[r.id];
+            const cnt = Object.keys(factors).length;
+            document.getElementById("selectedCount").textContent = cnt + (cnt === 1 ? " Rezept" : " Rezepte");
+            renderRecipes();
+          };
+          bar.appendChild(sBtn); bar.appendChild(cBtn); bar.appendChild(dBtn);
+          ev.appendChild(bar);
+          card.appendChild(ev);
+        }
+        list.appendChild(card);
+      });
+    }
+
+    function openCalculator() {
+      if (!Object.keys(factors).length) { alert("Bitte hake zuerst links mindestens ein Rezept an."); return; }
+      renderCalculator();
+      openModal("calcModal");
+    }
+
+    function renderCalculator() {
+      const lEl = document.getElementById("calcSelectedList");
+      const sEl = document.getElementById("shoppingListOutput");
+      lEl.innerHTML = ""; sEl.innerHTML = "";
+      let totals = {};
+
+      Object.keys(factors).forEach(function(id) {
+        const r = recipes.find(function(x) { return x.id === id; });
+        if (!r) return;
+        const f = factors[id];
+        const row = el("div", "calc-item");
+        const left = el("div");
+        left.appendChild(el("strong", "", r.titel));
+        const sub = el("div", "", r.portionen || ""); sub.style.fontSize = "0.78rem"; sub.style.color = "var(--text-muted)";
+        left.appendChild(sub);
+
+        const ctrl = el("div", "factor-controls");
+        const mB = el("button", "factor-btn", "-");
+        mB.onclick = function() { factors[id] = Math.max(0.5, Math.round((f - 0.5) * 10) / 10); renderCalculator(); };
+        const fT = el("strong", "", f + "×"); fT.style.minWidth = "38px"; fT.style.textAlign = "center";
+        const pB = el("button", "factor-btn", "+");
+        pB.onclick = function() { factors[id] = Math.round((f + 0.5) * 10) / 10; renderCalculator(); };
+        ctrl.appendChild(mB); ctrl.appendChild(fT); ctrl.appendChild(pB);
+        row.appendChild(left); row.appendChild(ctrl);
+        lEl.appendChild(row);
+
+        (r.zutaten || new Array()).forEach(function(z) {
+          const nm = (z.name || "").trim(); if (!nm) return;
+          const un = (z.einheit || "").trim();
+          const num = parseFloat(String(z.menge || "0").replace(",", ".")) || 0;
+          const key = nm.toLowerCase() + "|" + un;
+          if (!totals[key]) totals[key] = { n: nm, u: un, a: 0 };
+          totals[key].a += num * f;
+        });
+      });
+
+      const keys = Object.keys(totals).sort();
+      if (!keys.length) { sEl.textContent = "Keine Zutaten eingetragen."; return; }
+      keys.forEach(function(k) {
+        const it = totals[k];
+        const amt = it.a > 0 ? Math.round(it.a * 100) / 100 : "";
+        const lbl = el("label", "shop-row");
+        const chk = el("input"); chk.type = "checkbox"; chk.style.width = "20px"; chk.style.height = "20px";
+        const sp = el("span");
+        sp.appendChild(el("strong", "", (amt + " " + it.u).trim() + " "));
+        sp.appendChild(document.createTextNode(it.n));
+        lbl.appendChild(chk); lbl.appendChild(sp);
+        sEl.appendChild(lbl);
+      });
+    }
+
+    async function importPagesFiles(fileList) {
+      if (!fileList || !fileList.length) return;
+      if (!db) { openModal("settingsModal"); return; }
+      const status = document.getElementById("statusMsg");
+      let count = 0;
+
+      for (let i = 0; i < fileList.length; i++) {
+        const file = fileList[i];
+        status.textContent = "Importiere " + (i + 1) + " von " + fileList.length + ": " + file.name + "...";
+        try {
+          const zip = await JSZip.loadAsync(file);
+          const candidates = Object.keys(zip.files).filter(function(fn) {
+            return /\.(jpg|jpeg|png)$/i.test(fn) && fn.indexOf("preview") === -1 && fn.indexOf("Thumbnail") === -1;
+          });
+
+          let bestImgData = "";
+          let bestScore = -1;
+
+          for (let j = 0; j < candidates.length; j++) {
+            const blob = await zip.files[candidates[j]].async("blob");
+            const info = await new Promise(function(resolve) {
+              const reader = new FileReader();
+              reader.onload = function(ev) {
+                const img = new Image();
+                img.onload = function() {
+                  const ratio = img.width / img.height;
+                  if (ratio > 2.2) { resolve(null); return; }
+                  const maxW = 700;
+                  const scale = img.width > maxW ? maxW / img.width : 1;
+                  const c = document.createElement("canvas");
+                  c.width = img.width * scale; c.height = img.height * scale;
+                  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+                  resolve({ data: c.toDataURL("image/jpeg", 0.78), pixels: img.width * img.height });
+                };
+                img.onerror = function() { resolve(null); };
+                img.src = ev.target.result;
+              };
+              reader.readAsDataURL(blob);
+            });
+            if (info && info.pixels > bestScore) {
+              bestScore = info.pixels;
+              bestImgData = info.data;
+            }
+          }
+
+          const cleanTitle = file.name.replace(/\.pages$/i, "").trim();
+          const newItem = {
+            titel: cleanTitle,
+            portionen: "2 Portionen",
+            kategorie: (activeCat === "Alle" || activeCat === "⭐ Merkzettel") ? "Hauptgerichte" : activeCat,
+            tags: "",
+            bild_url: bestImgData,
+            zubereitung: "",
+            zutaten: new Array({ menge: "", einheit: "g", name: "" })
+          };
+          const res = await db.from("rezepte_allgemein").insert(new Array(newItem)).select();
+          if (!res.error && res.data && res.data.length) {
+            recipes.unshift(res.data[0]);
+            count++;
+          }
+        } catch (err) {
+          console.log("Fehler bei " + file.name, err);
+        }
+      }
+      status.textContent = count + " Rezepte mit Originalbild importiert!";
+      renderRecipes();
+    }
+
+    init();
+  </script>
+</body>
+</html>
+
