@@ -617,7 +617,8 @@ bulkGo.onclick = function() {
   const raw = bulkTa.value;
   if (!raw.trim()) return;
   if (!Array.isArray(r.zutaten)) r.zutaten = [];
-  raw.split(/\r?\n/).map(l => l.replace(/^[\-\•\*\d\.\)\s]+(?=\d|[A-Za-zÄÖÜäöüß])/, "").trim()).filter(Boolean).forEach(line => {
+raw.split(/\r?\n/).map(l => l.replace(/^[\-\•\*\s]+/, "").trim()).filter(Boolean).forEach(line => {
+
     const m = line.match(/^([\d.,\/½¼¾]+)?\s*([A-Za-zÄÖÜäöüß\.]+)?\s*(.*)$/);
     let menge = "", einheit = "", name = line;
     if (m) {
