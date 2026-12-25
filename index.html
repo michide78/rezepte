@@ -301,9 +301,9 @@
       if (urlCat) {
         const cleanUrl = urlCat.trim().toLowerCase();
         const match = CATS.find(function(c) {
-          const cleanName = c.n.replace(/^[^\p{L}]+/u, "").toLowerCase();
-          return c.n.toLowerCase() === cleanUrl || cleanName === cleanUrl;
+          return c.n.toLowerCase().indexOf(cleanUrl) !== -1;
         });
+
         if (match) activeCat = match.n;
       }
       applyThemeForCategory(activeCat);
@@ -748,8 +748,8 @@
           const newItem = {
             titel: cleanTitle,
             portionen: "2 Portionen",
-            kategorie: (activeCat === "Alle" || activeCat === "⭐ Merkzettel") ? ""🍲 Hauptgerichte"
-" : activeCat,
+                     kategorie: (activeCat === "Alle" || activeCat === "⭐ Merkzettel") ? "🍲 Hauptgerichte" : activeCat,
+
             tags: "",
             bild_url: bestImgData,
             zubereitung: "",
@@ -772,4 +772,3 @@
   </script>
 </body>
 </html>
-
