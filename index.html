@@ -270,7 +270,7 @@
     );
 
 
-    const UNITS = new Array("", "g", "kg", "ml", "l", "TL", "EL", "Prise", "Msp.", "Pck.", "Beutel", "Stück", "Tasse", "Dose", "Glas");
+    const UNITS = new Array("", "g", "kg", "ml", "l", "TL", "EL", "Prise", "Msp.", "Pck.", "Beutel", "Stück", "Tasse", "Dose", "Bund", "Glas");
 
     let db = null, recipes = new Array(), activeCat = "Alle", openId = null, editId = null, factors = {};
 
@@ -604,6 +604,27 @@
           addB.style.margin = "4px 0 12px 0";
           addB.onclick = function() { if (!Array.isArray(r.zutaten)) r.zutaten = new Array(); r.zutaten.push({ menge: "", einheit: "g", name: "" }); renderRecipes(); };
           ev.appendChild(addB);
+const bulkB = el("button", "btn-small", "📋 Liste einfügen");
+bulkB.style.margin = "4px 0 12px 8px";
+bulkB.onclick = function() {
+  const raw = prompt("Alle Zutaten hier auf einmal einfügen (eine Zutat pro Zeile):");
+  if (!raw) return;
+  if (!Array.isArray(r.zutaten)) r.zutaten = [];
+  raw.split(/\r?\n/).map(l => l.replace(/^[\-\•\*\d\.\)\s]+(?=\d|[A-Za-zÄÖÜäöüß])/, "").trim()).filter(Boolean).forEach(line => {
+    const m = line.match(/^([\d.,\/½¼¾]+)?\s*([A-Za-zÄÖÜäöüß\.]+)?\s*(.*)$/);
+    let menge = "", einheit = "", name = line;
+    if (m) {
+      menge = (m[1] || "").trim();
+      const cand = (m[2] || "").replace(/\.$/, "");
+      const found = (typeof UNITS !== "undefined" ? UNITS : []).find(u => u && u.toLowerCase() === cand.toLowerCase());
+      if (found && m[3]) { einheit = found; name = m[3].trim(); }
+      else { name = [m[2], m[3]].filter(Boolean).join(" ").trim(); }
+    }
+    r.zutaten.push({ menge: menge, einheit: einheit, name: name });
+  });
+  renderRecipes();
+};
+ev.appendChild(bulkB);
 
           const zTxt = el("textarea"); zTxt.id = "z-" + r.id; zTxt.value = r.zubereitung || ""; zTxt.placeholder = "Zubereitung & Notizen...";
           zTxt.oninput = function() { r.zubereitung = this.value; };
