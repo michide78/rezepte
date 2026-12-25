@@ -47,11 +47,12 @@
       --bg-page: #eaf4f6; --header-grad-1: #186878; --header-grad-2: #0f4a57; --card-border: #b8dce3;
       --accent: #2c96ab; --accent-light: #8fd9e8; --accent-soft: #daf1f5; --primary: #186878; --box-bg: #f0f9fa;
     }
-    body.theme-getraenke {
-      --bg-page: #12211d; --header-bg: #1a2e29; --header-grad-1: #0c1f1a; --header-grad-2: #06120f;
-      --card-bg: #182b26; --card-border: #2f5248; --accent: #d4af37; --accent-light: #f2d675;
-      --accent-soft: #26423b; --primary: #d4af37; --text-dark: #f4f1ea; --text-muted: #a8bfb8; --box-bg: #13241f;
+        body.theme-getraenke {
+      --bg-page: #eaf7f8; --header-bg: #f7fcfc; --header-grad-1: #0e7490; --header-grad-2: #155e75;
+      --card-bg: #ffffff; --card-border: #bae6fd; --accent: #0891b2; --accent-light: #67e8f9;
+      --accent-soft: #e0f2fe; --primary: #0e7490; --text-dark: #164e63; --text-muted: #47788a; --box-bg: #f0f9ff;
     }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -249,18 +250,19 @@
     </div>
   </div>
   <script>
-        const CATS = new Array(
+            const CATS = new Array(
       { n: "⭐ Merkzettel", c: "#b45309", theme: "", icon: "📖", deco: ["✦", "✧"], special: true },
-      { n: "Hauptgerichte", c: "#9c3d22", theme: "theme-haupt", icon: "🍲", deco: ["🌿", "🌶️"] },
-      { n: "Salate", c: "#236b3b", theme: "theme-salate", icon: "🥗", deco: ["🍃", "🌱"] },
-      { n: "Suppen", c: "#b85314", theme: "theme-suppen", icon: "🥣", deco: ["🥄", "🥕"] },
-      { n: "Vorspeisen & Snacks", c: "#856d19", theme: "theme-snacks", icon: "🫒", deco: ["🫒", "🥨"] },
-      { n: "Dips, Aufstriche & Sirup", c: "#7d2248", theme: "theme-dips", icon: "🫙", deco: ["🍓", "🍯"] },
-      { n: "Kuchen & Gebäck", c: "#a64b5b", theme: "theme-gebaeck", icon: "🧁", deco: ["🧁", "✿"] },
-      { n: "Desserts", c: "#543326", theme: "theme-desserts", icon: "🍨", deco: ["🍨", "🍫"] },
-      { n: "Leichte Küche", c: "#186878", theme: "theme-leicht", icon: "🥑", deco: ["🥑", "💧"] },
-      { n: "Getränke", c: "#14532d", theme: "theme-getraenke", icon: "🍸", deco: ["🍸", "🥂"] }
+      { n: "🍲 Hauptgerichte", c: "#9c3d22", theme: "theme-haupt", icon: "🍲", deco: ["🌿", "🌶️"] },
+      { n: "🥗 Salate", c: "#236b3b", theme: "theme-salate", icon: "🥗", deco: ["🍃", "🌱"] },
+      { n: "🥣 Suppen", c: "#b85314", theme: "theme-suppen", icon: "🥣", deco: ["🥄", "🥕"] },
+      { n: "🫒 Vorspeisen & Snacks", c: "#856d19", theme: "theme-snacks", icon: "🫒", deco: ["🫒", "🥨"] },
+      { n: "🫙 Dips, Aufstriche & Sirup", c: "#7d2248", theme: "theme-dips", icon: "🫙", deco: ["🍓", "🍯"] },
+      { n: "🧁 Kuchen & Gebäck", c: "#a64b5b", theme: "theme-gebaeck", icon: "🧁", deco: ["🧁", "✿"] },
+      { n: "🍨 Desserts", c: "#543326", theme: "theme-desserts", icon: "🍨", deco: ["🍨", "🍫"] },
+      { n: "🥑 Leichte Küche", c: "#186878", theme: "theme-leicht", icon: "🥑", deco: ["🥑", "💧"] },
+      { n: "🍸 Getränke", c: "#0e7490", theme: "theme-getraenke", icon: "🍸", deco: ["🍸", "🥂"] }
     );
+
 
     const UNITS = new Array("", "g", "kg", "ml", "l", "TL", "EL", "Prise", "Msp.", "Pck.", "Beutel", "Stück", "Tasse", "Dose", "Glas");
 
@@ -293,11 +295,15 @@
     }
 
 
-    function init() {
+        function init() {
       const params = new URLSearchParams(window.location.search);
       const urlCat = params.get("kategorie");
       if (urlCat) {
-        const match = CATS.find(function(c) { return c.n.toLowerCase() === urlCat.trim().toLowerCase(); });
+        const cleanUrl = urlCat.trim().toLowerCase();
+        const match = CATS.find(function(c) {
+          const cleanName = c.n.replace(/^[^\p{L}]+/u, "").toLowerCase();
+          return c.n.toLowerCase() === cleanUrl || cleanName === cleanUrl;
+        });
         if (match) activeCat = match.n;
       }
       applyThemeForCategory(activeCat);
@@ -326,13 +332,14 @@
     function renderChips() {
       const w = document.getElementById("filterChips");
       w.innerHTML = "";
-      new Array({ n: "Alle", c: "#4b5563" }).concat(CATS).forEach(function(cat) {
+      new Array({ n: "📖 Alle", c: "#4b5563", all: true }).concat(CATS).forEach(function(cat) {
+        const val = cat.all ? "Alle" : cat.n;
         const b = document.createElement("button");
-        b.className = activeCat === cat.n ? "chip active" : "chip";
+        b.className = activeCat === val ? "chip active" : "chip";
         b.style.background = cat.c;
         b.textContent = cat.n;
         b.onclick = function() {
-          activeCat = cat.n;
+          activeCat = val;
           applyThemeForCategory(activeCat);
           renderChips();
           renderRecipes();
@@ -354,7 +361,7 @@
       if (!db) { openModal("settingsModal"); return; }
       const item = {
         titel: "Neues Rezept", portionen: "2 Portionen",
-        kategorie: (activeCat === "Alle" || activeCat === "⭐ Merkzettel") ? "Hauptgerichte" : activeCat,
+        kategorie: (activeCat === "Alle" || activeCat === "⭐ Merkzettel") ? "🍲 Hauptgerichte" : activeCat,
         tags: "", bild_url: "", zubereitung: "",
         zutaten: new Array({ menge: "", einheit: "g", name: "" })
       };
@@ -741,7 +748,8 @@
           const newItem = {
             titel: cleanTitle,
             portionen: "2 Portionen",
-            kategorie: (activeCat === "Alle" || activeCat === "⭐ Merkzettel") ? "Hauptgerichte" : activeCat,
+            kategorie: (activeCat === "Alle" || activeCat === "⭐ Merkzettel") ? ""🍲 Hauptgerichte"
+" : activeCat,
             tags: "",
             bild_url: bestImgData,
             zubereitung: "",
