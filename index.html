@@ -270,7 +270,8 @@
     );
 
 
-    const UNITS = new Array("", "g", "kg", "ml", "l", "TL", "EL", "Prise", "Msp.", "Pck.", "Beutel", "Stück", "Tasse", "Dose", "Bund", "Spritzer", "Schuss", "Stange", "Würfel", "Scheibe", "Stiel", "Zweig", "Glas");
+    const UNITS = new Array("", "g", "kg", "ml", "l", "EL", "TL", "Prise", "Stück", "Bund", "Stange", "Zweig", "Stiel", "Scheibe", "Zehe", "Dose", "Packung", "Paket", "Paar", "Becher", "Glas", "Spritzer");
+
 
     let db = null, recipes = new Array(), activeCat = "Alle", openId = null, editId = null, factors = {};
 
@@ -622,21 +623,28 @@ bulkGo.onclick = function() {
   const raw = bulkTa.value;
   if (!raw.trim()) return;
   if (!Array.isArray(r.zutaten)) r.zutaten = [];
-raw.split(/\r?\n/).map(l => l.replace(/^[\-\•\*\s]+/, "").trim()).filter(Boolean).forEach(line => {
-
-    const m = line.match(/^([\d.,\/½¼¾]+)?\s*([A-Za-zÄÖÜäöüß\.]+)?\s*(.*)$/);
-    let menge = "", einheit = "", name = line;
-    if (m) {
-      menge = (m[1] || "").trim();
-      const cand = (m[2] || "").replace(/\.$/, "");
-      const found = (typeof UNITS !== "undefined" ? UNITS : []).find(u => u && u.toLowerCase() === cand.toLowerCase());
-      if (found && m[3]) { einheit = found; name = m[3].trim(); }
-      else { name = [m[2], m[3]].filter(Boolean).join(" ").trim(); }
-    }
-    r.zutaten.push({ menge: menge, einheit: einheit, name: name });
-  });
+  r.zutaten = r.zutaten.filter(z => (z.menge && z.menge.trim()) || (z.name && z.name.trim()));
+  const SING = { "zweige": "Zweig", "stiele": "Stiel", "stangen": "Stange", "zehen": "Zehe", "dosen": "Dose", "scheiben": "Scheibe", "tassen": "Tasse", "blätter": "Blatt", "flaschen": "Flasche", "prisen": "Prise", "packungen": "Packung", "pakete": "Paket", "pck": "Paket", "gläser": "Glas" };
+  raw.replace(/[\u00A0\u2000-\u200B\u202F\u205F\u3000]/g, " ")
+    .split(/\r?\n/)
+    .map(l => l.replace(/["„“”]/g, "").replace(/^[\-\•\*\s]+/, "").trim())
+    .filter(Boolean)
+    .forEach(line => {
+      const m = line.match(/^([\d.,\/½¼¾\-]+)?\s*([A-Za-zÄÖÜäöüß\.]+)?\s*(.*)$/);
+      let menge = "", einheit = "", name = line;
+      if (m) {
+        menge = (m[1] || "").trim();
+        let cand = (m[2] || "").replace(/\.$/, "");
+        if (SING[cand.toLowerCase()]) cand = SING[cand.toLowerCase()];
+        const found = (typeof UNITS !== "undefined" ? UNITS : []).find(u => u && u.toLowerCase() === cand.toLowerCase());
+        if (found && m[3]) { einheit = found; name = m[3].trim(); }
+        else { name = [m[2], m[3]].filter(Boolean).join(" ").trim(); }
+      }
+      if (name || menge) r.zutaten.push({ menge: menge, einheit: einheit, name: name });
+    });
   renderRecipes();
 };
+
 bulkBox.appendChild(bulkTa);
 bulkBox.appendChild(bulkGo);
 bulkB.onclick = function() {
