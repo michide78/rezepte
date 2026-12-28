@@ -270,7 +270,7 @@
     );
 
 
-    const UNITS = new Array("", "g", "kg", "ml", "l", "TL", "EL", "Prise", "Msp.", "Pck.", "Beutel", "Stück", "Tasse", "Dose", "Bund", "Stange", "Scheibe", "Zweig", "Glas");
+    const UNITS = new Array("", "g", "kg", "ml", "l", "TL", "EL", "Prise", "Msp.", "Pck.", "Beutel", "Stück", "Tasse", "Dose", "Bund", "Stange", "Scheibe", "Stiel", "Zweig", "Glas");
 
     let db = null, recipes = new Array(), activeCat = "Alle", openId = null, editId = null, factors = {};
 
@@ -497,13 +497,18 @@
           if (zList.length === 0) {
             ul.appendChild(el("li", "", "Noch keine Zutaten eingetragen."));
           } else {
-            zList.forEach(function(z) {
-              const li = el("li");
-              const amt = ((z.menge || "") + " " + (z.einheit || "")).trim();
-              if (amt) li.appendChild(el("strong", "", amt));
-              li.appendChild(document.createTextNode(" " + z.name));
-              ul.appendChild(li);
-            });
+                    const PLURAL = { "Zweig": "Zweige", "Stange": "Stangen", "Zehe": "Zehen", "Dose": "Dosen", "Scheibe": "Scheiben", "Tasse": "Tassen", "Blatt": "Blätter", "Flasche": "Flaschen", "Prise": "Prisen", "Packung": "Packungen" };
+        zList.forEach(function(z) {
+          const li = el("li");
+          const num = parseFloat(String(z.menge || "").replace(",", "."));
+          let unit = z.einheit || "";
+          if (unit && PLURAL[unit] && !isNaN(num) && num > 1) unit = PLURAL[unit];
+          const amt = ((z.menge || "") + " " + unit).trim();
+          if (amt) li.appendChild(el("strong", "", amt));
+          li.appendChild(document.createTextNode(" " + z.name));
+          ul.appendChild(li);
+        });
+
           }
           ingBox.appendChild(ul);
           layout.appendChild(ingBox);
