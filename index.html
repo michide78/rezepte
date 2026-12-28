@@ -497,7 +497,7 @@
           if (zList.length === 0) {
             ul.appendChild(el("li", "", "Noch keine Zutaten eingetragen."));
           } else {
-                    const PLURAL = { "Zweig": "Zweige", "Stange": "Stangen", "Zehe": "Zehen", "Dose": "Dosen", "Scheibe": "Scheiben", "Tasse": "Tassen", "Blatt": "Blätter", "Flasche": "Flaschen", "Prise": "Prisen", "Packung": "Packungen" };
+                    const PLURAL = { "Zweig": "Zweige", "Stiel": "Stiele", "Stange": "Stangen", "Zehe": "Zehen", "Dose": "Dosen", "Scheibe": "Scheiben", "Tasse": "Tassen", "Blatt": "Blätter", "Flasche": "Flaschen", "Prise": "Prisen", "Packung": "Packungen" };
         zList.forEach(function(z) {
           const li = el("li");
           const num = parseFloat(String(z.menge || "").replace(",", "."));
