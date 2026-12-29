@@ -380,6 +380,7 @@
         editId = res.data[0].id;
         document.getElementById("statusMsg").textContent = "";
         renderRecipes();
+        window.scrollTo({ top: 0, behavior: "smooth" });
       }
     }
 
@@ -646,7 +647,10 @@ bulkGo.onclick = function() {
       }
       if (name || menge) r.zutaten.push({ menge: menge, einheit: einheit, name: name });
     });
-  renderRecipes();
+const y = window.scrollY;
+renderRecipes();
+window.scrollTo(0, y);
+
 };
 
 bulkBox.appendChild(bulkTa);
