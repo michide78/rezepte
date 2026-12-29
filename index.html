@@ -367,7 +367,7 @@
     async function createNewRecipe() {
       if (!db) { openModal("settingsModal"); return; }
       const item = {
-        titel: "Neues Rezept", portionen: "2 Portionen",
+        titel: "", portionen: "2 Portionen",
         kategorie: (activeCat === "Alle" || activeCat === "⭐ Merkzettel") ? "🍲 Hauptgerichte" : activeCat,
         tags: "", bild_url: "", zubereitung: "",
         zutaten: new Array({ menge: "", einheit: "g", name: "" })
@@ -533,6 +533,10 @@
           const grid = el("div", "form-grid");
 
           const inT = el("input"); inT.id = "t-" + r.id; inT.value = r.titel || "";
+inT.placeholder = "Neues Rezept";
+
+
+
           inT.oninput = function() { r.titel = this.value; };
           grid.appendChild(field("Rezept-Titel", inT, true));
 
