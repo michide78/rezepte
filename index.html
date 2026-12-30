@@ -697,7 +697,10 @@ ev.appendChild(bulkBox);
             const res = await db.from("rezepte_allgemein").update(upd).eq("id", r.id);
             if (res.error) { alert("Fehler: " + res.error.message); return; }
             delete r._tempPhoto;
-            Object.assign(r, upd); editId = null; renderRecipes();
+Object.assign(r, upd); editId = null; renderRecipes();
+const savedCard = document.getElementById("card-" + r.id);
+if (savedCard) savedCard.scrollIntoView({ behavior: "smooth", block: "start" });
+
           };
           const cBtn = el("button", "btn-cancel", "Abbrechen");
           cBtn.onclick = function() { delete r._tempPhoto; editId = null; renderRecipes(); };
@@ -717,6 +720,8 @@ ev.appendChild(bulkBox);
           card.appendChild(ev);
         }
         list.appendChild(card);
+        card.id = "card-" + r.id;
+
       });
         window.scrollTo(0, savedY);
 
