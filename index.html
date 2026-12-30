@@ -534,11 +534,7 @@
           layout.appendChild(prepBox);
           bv.appendChild(layout);
 
-          const foot = el("div", "book-footer");
-          const editBtn = el("button", "btn-edit", "✏️ Rezept bearbeiten");
-          editBtn.onclick = function() { editId = r.id; renderRecipes(); };
-          foot.appendChild(editBtn);
-          bv.appendChild(foot);
+
           card.appendChild(bv);
         }
 
@@ -699,7 +695,7 @@ ev.appendChild(bulkBox);
             delete r._tempPhoto;
 Object.assign(r, upd); editId = null; renderRecipes();
 const savedCard = document.getElementById("card-" + r.id);
-if (savedCard) { savedCard.style.scrollMarginTop = "185px"; savedCard.scrollIntoView({ behavior: "smooth", block: "start" }); }
+if (savedCard) { savedCard.style.scrollMarginTop = "235px"; savedCard.scrollIntoView({ behavior: "smooth", block: "start" }); }
 
 
           };
