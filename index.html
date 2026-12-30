@@ -699,7 +699,8 @@ ev.appendChild(bulkBox);
             delete r._tempPhoto;
 Object.assign(r, upd); editId = null; renderRecipes();
 const savedCard = document.getElementById("card-" + r.id);
-if (savedCard) savedCard.scrollIntoView({ behavior: "smooth", block: "start" });
+if (savedCard) { savedCard.style.scrollMarginTop = "185px"; savedCard.scrollIntoView({ behavior: "smooth", block: "start" }); }
+
 
           };
           const cBtn = el("button", "btn-cancel", "Abbrechen");
