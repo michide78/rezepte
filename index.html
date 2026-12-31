@@ -491,6 +491,14 @@
           if (db) await db.from("rezepte_allgemein").update({ merkzettel: r.merkzettel }).eq("id", r.id);
         };
         hd.appendChild(starBtn);
+        if (isEdit) {
+  const topSaveBtn = el("button", "", "💾");
+  topSaveBtn.title = "Änderungen speichern";
+  topSaveBtn.style.cssText = "background:none; border:none; font-size:18px; cursor:pointer; padding:2px 6px;";
+  topSaveBtn.onclick = function(e) { e.stopPropagation(); const b = document.getElementById("save-" + r.id); if (b) b.click(); };
+  hd.appendChild(topSaveBtn);
+}
+
                 const topEditBtn = el("button", "", "✏️");
         topEditBtn.title = "Rezept bearbeiten";
         topEditBtn.style.cssText = "background:none; border:none; font-size:1.15rem; cursor:pointer; padding:4px 6px;";
@@ -676,9 +684,10 @@ bulkGo.onclick = function() {
       }
       if (name || menge) r.zutaten.push({ menge: menge, einheit: einheit, name: name });
     });
-const y = window.scrollY;
 renderRecipes();
-window.scrollTo(0, y);
+const zFeld = document.getElementById("z-" + r.id);
+if (zFeld) { zFeld.style.scrollMarginTop = "235px"; zFeld.scrollIntoView({ behavior: "smooth", block: "start" }); }
+
 
 };
 
@@ -733,6 +742,8 @@ if (savedCard) { savedCard.style.scrollMarginTop = "235px"; savedCard.scrollInto
             document.getElementById("selectedCount").textContent = cnt + (cnt === 1 ? " Rezept" : " Rezepte");
             renderRecipes();
           };
+          sBtn.id = "save-" + r.id;
+
           bar.appendChild(sBtn); bar.appendChild(cBtn); bar.appendChild(dBtn);
           ev.appendChild(bar);
           card.appendChild(ev);
