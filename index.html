@@ -371,7 +371,7 @@
     async function createNewRecipe() {
       if (!db) { openModal("settingsModal"); return; }
       const item = {
-        titel: "", portionen: "2 Portionen",
+        titel: "", portionen: "2 Personen",
         kategorie: (activeCat === "Alle" || activeCat === "⭐ Merkzettel") ? "🍲 Hauptgerichte" : activeCat,
         tags: "", bild_url: "", zubereitung: "",
         zutaten: new Array({ menge: "", einheit: "g", name: "" })
